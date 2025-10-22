@@ -1,0 +1,43 @@
+services:
+
+  ai:
+    build:
+      context: .
+      dockerfile: docker/ai/Dockerfile
+    tty: true
+    stop_grace_period: 0s
+    # iptablesでip制限を行うため
+    cap_add:
+        - NET_ADMIN
+        - NET_RAW
+    volumes:
+      - ./:/workspace
+      - type: tmpfs
+        target: /workspace/.claude.local
+        tmpfs:
+          size: 0
+      - type: tmpfs
+        target: /workspace/env
+        tmpfs:
+          size: 0
+      - type: bind
+        source: .claude.local/.claude
+        target: /home/ubuntu/.claude
+        bind:
+          create_host_path: false
+      - type: bind
+        source: .claude.local/.claude.json
+        target: /home/ubuntu/.claude.json
+        bind:
+          create_host_path: false
+
+  nextjs:
+    build:
+      context: .
+      dockerfile: docker/nextjs/Dockerfile
+    ports:
+      - "80:3000"
+    volumes:
+      - ./src:/workspace/src
+    tty: true
+    stop_grace_period: 0s
